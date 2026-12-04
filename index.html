@@ -155,6 +155,31 @@
       list-style: none;
     }
 
+    .product-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: end;
+      padding: 0;
+      margin: 0 0 1.5rem;
+      border: 0;
+    }
+
+    .product-tools label { display: grid; gap: .4rem; font-weight: 700; }
+    .search-field { flex: 1 1 16rem; }
+    .product-tools input, .product-tools select {
+      min-height: 2.8rem;
+      width: 100%;
+      padding: .65rem .8rem;
+      border: 1px solid #7697b4;
+      border-radius: .65rem;
+      background: #101f33;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .product-tools input::placeholder { color: #a7bdd0; }
+
     .product {
       position: relative;
       min-width: 0;
@@ -297,6 +322,19 @@
     </section>
     <section class="collection" id="collection" aria-labelledby="collection-title">
       <h2 id="collection-title">The collection</h2>
+      <fieldset class="product-tools" id="product-tools" disabled>
+        <legend hidden>Search and filter products</legend>
+        <label class="search-field" for="product-search">Search products
+          <input id="product-search" type="search" placeholder="Search by name or description">
+        </label>
+        <label for="product-filter">Show
+          <select id="product-filter">
+            <option value="all">All</option>
+            <option value="new">New</option>
+            <option value="bestseller">Best seller</option>
+          </select>
+        </label>
+      </fieldset>
       <p id="product-status" role="status">Loading products…</p>
       <ul class="products" id="products" role="list"></ul>
     </section>
@@ -317,6 +355,8 @@
     const productStatus = document.querySelector('#product-status');
     const heroPhoto = document.querySelector('#hero-photo');
     const detail = document.querySelector('#product-detail');
+    const search = document.querySelector('#product-search');
+    const filter = document.querySelector('#product-filter');
 
     function productPhoto(product, loading = 'eager') {
       const frame = document.createElement('div');
@@ -392,6 +432,32 @@
         const products = await response.json();
         const cards = products.map(productCard);
         productList.replaceChildren(...cards);
+        function filterProducts() {
+          const query = search.value.trim().toLowerCase();
+          let visible = 0;
+          products.forEach((product, index) => {
+            const label = product.label.trim().toLowerCase();
+            const matchesLabel = filter.value === 'all' ||
+              (filter.value === 'new' && /\bnew\b/.test(label)) ||
+              (filter.value === 'bestseller' && /^best[\s-]*seller$/.test(label));
+            const matchesSearch = [product.name, product.pitch, product.label]
+              .join(' ').toLowerCase().includes(query);
+            cards[index].hidden = !(matchesLabel && matchesSearch);
+            if (!cards[index].hidden) visible++;
+          });
+          productStatus.hidden = false;
+          productStatus.textContent = visible
+            ? visible + (visible === 1 ? ' product shown.' : ' products shown.')
+            : 'No products match. Try another search or choose All.';
+        }
+        search.addEventListener('input', filterProducts);
+        filter.addEventListener('change', filterProducts);
+        document.querySelector('#best-seller-link').addEventListener('click', () => {
+          search.value = '';
+          filter.value = 'all';
+          filterProducts();
+        });
+        document.querySelector('#product-tools').disabled = false;
         heroPhoto.replaceChildren(productPhoto(products.find(product => product.image)));
         productStatus.textContent = cards.length ? '' : 'No products to show yet.';
         productStatus.hidden = cards.length > 0;
