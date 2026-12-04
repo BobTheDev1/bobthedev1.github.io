@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8ff">
+  <meta name="theme-color" content="#091322">
   <title>Sky-high’s Showcase</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #282044;
-      --paper: #faf8ff;
-      --lilac: #e4dafa;
-      --lemon: #ffeb9a;
-      --mint: #c5efd9;
-      --peach: #ffd6ca;
+      color-scheme: dark;
+      --ink: #e1f1ff;
+      --paper: #091322;
+      --lilac: #142640;
+      --lemon: #a4ddff;
+      --mint: #203e58;
+      --peach: #1a304b;
       font-family: Nunito, ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
       color: var(--ink);
       background: var(--paper);
@@ -33,7 +33,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      border-bottom: 1px solid var(--ink);
+      border-bottom: 1px solid #36536f;
       background: var(--paper);
     }
 
@@ -80,7 +80,8 @@
       overflow: hidden;
       background: var(--lilac);
       border-radius: 1.5rem;
-      box-shadow: 0 6px var(--ink), 0 11px var(--lemon);
+      border: 1px solid #36536f;
+      box-shadow: 0 10px 45px #00000040;
     }
 
     .hero-copy {
@@ -116,7 +117,7 @@
       margin: 0;
       overflow: hidden;
       aspect-ratio: 4 / 3;
-      background: repeating-linear-gradient(135deg, transparent 0 10px, #2820440a 10px 12px),
+      background: repeating-linear-gradient(135deg, transparent 0 10px, #a4ddff0a 10px 12px),
         var(--photo-color, var(--lilac));
     }
 
@@ -159,9 +160,9 @@
       min-width: 0;
       overflow: hidden;
       border-radius: 1rem;
-      background: white;
-      box-shadow: 0 2px var(--ink);
-      border: 1px solid var(--ink);
+      background: #101f33;
+      box-shadow: 0 2px 12px #00000030;
+      border: 1px solid #36536f;
       overflow-wrap: anywhere;
     }
 
@@ -179,6 +180,7 @@
       padding: .2rem .55rem;
       border-radius: 99px;
       background: var(--lemon);
+      color: var(--paper);
       font-size: .85rem;
       font-weight: 750;
     }
@@ -206,7 +208,7 @@
       color: var(--ink);
     }
 
-    dialog::backdrop { background: #282044a8; }
+    dialog::backdrop { background: #020811db; }
     body:has(dialog[open]) { overflow: hidden; }
 
     .detail-bar {
@@ -245,6 +247,17 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
+      :root { scroll-behavior: smooth; }
+      dialog[open] { animation: detail-open .24s ease-out; }
+      dialog[open]::backdrop { animation: backdrop-open .24s ease-out; }
+      @keyframes detail-open {
+        from { opacity: 0; transform: translateY(.75rem) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes backdrop-open {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
       .product.entered { animation: rise .45s ease-out both; }
       @keyframes rise {
         from { transform: translateY(.55rem); opacity: .83; }
@@ -252,6 +265,11 @@
       }
 
       @media (hover: hover) {
+        .product { transition: box-shadow .3s ease, border-color .3s ease; }
+        .product:hover {
+          border-color: var(--lemon);
+          box-shadow: 0 0 24px #a4ddff26;
+        }
         .product .photo img { transition: transform .35s ease-out; }
         .product:hover .photo img { transform: scale(1.045); }
       }
